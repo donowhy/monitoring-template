@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: demo-app
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
