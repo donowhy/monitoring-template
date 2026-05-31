@@ -33,6 +33,11 @@ loki.source.docker "local" {
 
 loki.write "local" {
   endpoint {
-    url = env("ALLOY_LOKI_URL")
+    url = sys.env("ALLOY_LOKI_URL")
+
+    basic_auth {
+      username = sys.env("LOKI_BASIC_AUTH_USERNAME")
+      password = sys.env("LOKI_BASIC_AUTH_PASSWORD")
+    }
   }
 }
