@@ -1,0 +1,12 @@
+groups:
+  - name: demo-app
+    rules:
+      - alert: DemoAppIntentionalError
+        expr: http_server_requests_seconds_count{job="demo-app",status="500"} > 0
+        for: 0s
+        labels:
+          severity: warning
+          service: demo-app
+        annotations:
+          summary: Demo app returned an HTTP 500 response
+          description: The demo endpoint generated an intentional HTTP 500 error.

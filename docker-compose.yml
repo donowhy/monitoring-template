@@ -5,12 +5,56 @@ services:
     container_name: monitoring-demo-app
     ports:
       - "8080:8080"
+    environment:
+      OTEL_TRACING_ENDPOINT: ${OTEL_TRACING_ENDPOINT:-http://otel-collector:4318/v1/traces}
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:8080/actuator/health"]
       interval: 10s
       timeout: 3s
       retries: 12
       start_period: 20s
+    networks:
+      - monitoring
+
+  tempo:
+    image: grafana/tempo:2.10.5
+    container_name: monitoring-tempo
+    command: ["-config.file=/etc/tempo/tempo.yml"]
+    volumes:
+      - ./tempo/tempo.yml:/etc/tempo/tempo.yml:ro
+      - tempo-data:/var/tempo
+    ports:
+      - "3200:3200"
+    networks:
+      - monitoring
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.153.0
+    container_name: monitoring-otel-collector
+    command: ["--config=/etc/otelcol-contrib/config.yml"]
+    volumes:
+      - ./otel-collector/config.yml:/etc/otelcol-contrib/config.yml:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+      - "13133:13133"
+    depends_on:
+      - tempo
+    networks:
+      - monitoring
+
+  alertmanager:
+    image: prom/alertmanager:v0.32.1
+    container_name: monitoring-alertmanager
+    command:
+      - "--config.file=/etc/alertmanager/alertmanager.yml"
+      - "--storage.path=/alertmanager"
+      - "--enable-feature=utf8-strict-mode"
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    ports:
+      - "9093:9093"
     networks:
       - monitoring
 
@@ -23,12 +67,15 @@ services:
       - "--web.enable-lifecycle"
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules:/etc/prometheus/rules:ro
       - prometheus-data:/prometheus
     ports:
       - "9090:9090"
     depends_on:
       demo-app:
         condition: service_healthy
+      alertmanager:
+        condition: service_started
     networks:
       - monitoring
 
@@ -88,6 +135,7 @@ services:
       GF_USERS_ALLOW_SIGN_UP: "false"
       GRAFANA_LOKI_URL: ${GRAFANA_LOKI_URL:-http://loki-gateway:8080}
       GRAFANA_PROMETHEUS_URL: ${GRAFANA_PROMETHEUS_URL:-http://prometheus:9090}
+      GRAFANA_TEMPO_URL: ${GRAFANA_TEMPO_URL:-http://tempo:3200}
       LOKI_BASIC_AUTH_USERNAME: ${LOKI_BASIC_AUTH_USERNAME:?Set LOKI_BASIC_AUTH_USERNAME in .env}
       LOKI_BASIC_AUTH_PASSWORD: ${LOKI_BASIC_AUTH_PASSWORD:?Set LOKI_BASIC_AUTH_PASSWORD in .env}
     volumes:
@@ -99,6 +147,7 @@ services:
     depends_on:
       - prometheus
       - loki-gateway
+      - tempo
     networks:
       - monitoring
 
@@ -106,7 +155,9 @@ networks:
   monitoring:
 
 volumes:
+  alertmanager-data:
   alloy-data:
   grafana-data:
   loki-data:
   prometheus-data:
+  tempo-data:

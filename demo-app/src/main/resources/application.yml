@@ -10,4 +10,9 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
-
+  otlp:
+    tracing:
+      endpoint: ${OTEL_TRACING_ENDPOINT:http://otel-collector:4318/v1/traces}
+  tracing:
+    sampling:
+      probability: 1.0
