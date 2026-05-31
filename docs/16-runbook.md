@@ -5,7 +5,8 @@
 ```bash
 docker compose ps
 ./scripts/smoke-test.sh
-docker compose logs --tail=100 alloy loki-gateway loki prometheus grafana
+docker compose logs --tail=100 alloy loki-gateway loki prometheus grafana \
+  tempo otel-collector alertmanager
 ```
 
 장애 시각, 영향 범위, 최근 배포 또는 설정 변경을 먼저 기록합니다.
@@ -58,4 +59,24 @@ docker compose up -d --force-recreate loki-gateway alloy grafana
 
 Grafana volume이 이미 생성된 후 관리자 비밀번호를 변경했다면 Grafana CLI
 또는 UI에서 기존 관리자 비밀번호도 변경해야 합니다.
+
+## Trace가 보이지 않음
+
+```bash
+curl http://localhost:13133
+curl http://localhost:3200/ready
+curl --get http://localhost:3200/api/search \
+  --data-urlencode 'q={ resource.service.name = "demo-app" }'
+docker compose logs --tail=100 demo-app otel-collector tempo
+```
+
+## Alert가 보이지 않음
+
+```bash
+curl http://localhost:8080/api/fail
+curl http://localhost:9090/api/v1/rules
+curl http://localhost:9090/api/v1/alerts
+curl http://localhost:9093/api/v2/alerts
+docker compose logs --tail=100 prometheus alertmanager
+```
 

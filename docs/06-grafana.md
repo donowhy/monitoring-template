@@ -9,6 +9,7 @@ Grafana는 Prometheus와 Loki에 질의하고 결과를 시각화합니다. Graf
 
 - Prometheus 데이터소스
 - Loki 데이터소스
+- Tempo 데이터소스
 - `Spring Boot Monitoring Demo` 대시보드
 
 대시보드:
@@ -25,6 +26,7 @@ Grafana 데이터소스 요청은 사용자 브라우저가 아니라 Grafana �
 ```text
 Grafana 컨테이너 -> http://prometheus:9090
 Grafana 컨테이너 -> http://loki-gateway:8080
+Grafana 컨테이너 -> http://tempo:3200
 ```
 
 Grafana를 별도 서버로 이동하면 그 서버에서 접근 가능한 URL로 변경해야
@@ -46,6 +48,15 @@ Loki:
 ```logql
 {service="demo-app"}
 ```
+
+Tempo:
+
+```traceql
+{ resource.service.name = "demo-app" }
+```
+
+Tempo 데이터소스에는 Loki와 Prometheus 연결 정보가 포함됩니다. trace에서
+같은 시간대의 로그와 관련 메트릭으로 이동할 수 있습니다.
 
 ## 운영 보안
 

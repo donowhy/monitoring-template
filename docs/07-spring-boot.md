@@ -7,6 +7,8 @@
 ```groovy
 implementation 'org.springframework.boot:spring-boot-starter-actuator'
 runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
+implementation 'io.micrometer:micrometer-tracing-bridge-otel'
+runtimeOnly 'io.opentelemetry:opentelemetry-exporter-otlp'
 ```
 
 Prometheus endpoint:
@@ -48,10 +50,23 @@ demo_hello_requests_total
 저장하는 것보다 stdout으로 출력하고 Alloy 같은 에이전트가 수집하도록
 구성하는 편이 관리하기 쉽습니다.
 
+OTEL tracing을 활성화하면 Spring Boot 로그에도 trace ID와 span ID가 포함됩니다.
+로그와 trace를 함께 조회할 때 동일 요청을 연결하는 기준으로 사용합니다.
+
+## Trace 전송
+
+Spring Boot는 OTLP HTTP로 Collector에 trace를 전송합니다.
+
+```text
+http://otel-collector:4318/v1/traces
+```
+
+학습을 위해 sampling 확률은 `1.0`입니다. 운영에서는 트래픽과 비용을 고려해
+head sampling 또는 Collector 기반 tail sampling을 설계합니다.
+
 테스트 호출:
 
 ```bash
 curl http://localhost:8080/api/hello
 curl http://localhost:8080/api/fail
 ```
-

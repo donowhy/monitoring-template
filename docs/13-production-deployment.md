@@ -10,6 +10,8 @@
 - Grafana와 Loki gateway 앞에 HTTPS 적용
 - Prometheus 외부 노출 제한
 - Loki object storage와 retention 설정
+- Tempo object storage, retention, sampling 설정
+- Alertmanager 고가용성, receiver, silence 정책 설정
 - Grafana 외부 DB 또는 백업 구성
 - secret manager 사용
 - 리소스 요청량과 제한 설정
@@ -20,8 +22,7 @@
 
 Docker socket 기반 discovery를 그대로 사용하지 않습니다.
 
-- Alloy는 Kubernetes discovery와 RBAC를 사용합니다.
+- Alloy 또는 OTEL Collector는 Kubernetes discovery와 RBAC를 사용합니다.
 - Grafana, Loki, Prometheus는 Helm chart 또는 GitOps로 배포합니다.
 - Ingress, NetworkPolicy, Secret, PVC 또는 object storage를 설계합니다.
 - 단일 인스턴스에서 고가용성 구성으로 변경할지 결정합니다.
-

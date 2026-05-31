@@ -14,6 +14,9 @@
 | Loki gateway | `401`, `5xx`, upstream 연결 실패 |
 | Alloy | discovery 대상 수, Loki write 실패, 전송 지연 |
 | Grafana | health API, 데이터소스 조회 실패 |
+| Tempo | readiness, trace 수신 실패, 저장소 용량 |
+| OTEL Collector | health, exporter 실패, queue 또는 drop |
+| Alertmanager | readiness, firing alert, receiver 전달 실패 |
 
 ## 현재 예제에서 확인
 
@@ -21,8 +24,11 @@
 docker compose ps
 curl http://localhost:3100/ready
 curl http://localhost:3000/api/health
-docker compose logs --tail=100 alloy loki loki-gateway grafana prometheus
+curl http://localhost:3200/ready
+curl http://localhost:13133
+curl http://localhost:9093/-/ready
+docker compose logs --tail=100 alloy loki loki-gateway grafana prometheus \
+  tempo otel-collector alertmanager
 ```
 
 운영에서는 이 점검을 수동 명령에만 의존하지 말고 알림으로 구성합니다.
-

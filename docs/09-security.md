@@ -30,6 +30,10 @@ Basic auth는 자격 증명을 암호화하지 않습니다. 운영에서는 반
 사용합니다. 인터넷에 직접 노출할 때는 SSO, OAuth2 proxy, ingress 인증 계층도
 고려합니다.
 
+Tempo `3200`, OTLP `4317`과 `4318`, Collector health `13133`, Alertmanager
+`9093` 포트도 로컬 검증을 위해 공개되어 있습니다. 운영에서는 내부
+네트워크로 제한하거나 인증 proxy와 TLS를 적용합니다.
+
 ## 확인 방법
 
 무인증 요청은 `401 Unauthorized`여야 합니다.
@@ -45,4 +49,3 @@ set -a && . ./.env && set +a
 curl -u "$LOKI_BASIC_AUTH_USERNAME:$LOKI_BASIC_AUTH_PASSWORD" \
   http://localhost:3100/loki/api/v1/labels
 ```
-

@@ -23,6 +23,8 @@ Kubernetes 환경으로 확장하기 위한 출발점입니다.
 | 14 | [모니터링 스택 자체 모니터링](14-monitoring-the-monitoring-stack.md) | 수집 계층의 상태 감시 |
 | 15 | [Label과 metric 규칙](15-label-and-metric-conventions.md) | cardinality를 통제하는 규칙 |
 | 16 | [장애 대응 Runbook](16-runbook.md) | 장애 유형별 확인 및 복구 절차 |
+| 17 | [OpenTelemetry와 Tempo](17-opentelemetry-and-tempo.md) | trace 수집, OTLP, Tempo 조회 |
+| 18 | [Alertmanager 운영](18-alertmanager.md) | alert rule, routing, silence |
 
 ## 이 저장소에서 바로 확인할 항목
 
@@ -31,6 +33,9 @@ docker compose ps
 ./scripts/smoke-test.sh
 curl http://localhost:3100/ready
 curl http://localhost:9090/api/v1/targets
+curl http://localhost:3200/ready
+curl http://localhost:13133
+curl http://localhost:9093/-/ready
 ```
 
 Grafana는 http://localhost:3000 에서 확인합니다. 계정은 `.env`에 지정합니다.

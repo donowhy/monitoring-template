@@ -21,6 +21,23 @@
 - Alertmanager 또는 Grafana Alerting: 그룹화, silence, 전달
 - Slack, 이메일, 호출 시스템: 실제 수신 채널
 
+현재 예제는 `GET /api/fail` 호출 후 `DemoAppIntentionalError`를 firing 상태로
+만듭니다. Alertmanager UI와 API에서 직접 확인할 수 있습니다.
+
+```bash
+curl http://localhost:8080/api/fail
+curl http://localhost:9093/api/v2/alerts
+```
+
+데모 rule은 확인 편의를 위해 누적 500 counter가 하나라도 있으면 firing됩니다.
+운영에서는 일반적으로 시간 구간별 오류율을 사용합니다.
+
+```promql
+sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+/
+sum(rate(http_server_requests_seconds_count[5m]))
+```
+
 ## 운영 전에 정할 내용
 
 - 경고와 긴급 알림의 기준
@@ -28,4 +45,3 @@
 - 야간 호출 여부
 - silence 승인 절차
 - 모든 알림에 연결할 runbook URL
-

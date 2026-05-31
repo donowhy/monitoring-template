@@ -26,6 +26,11 @@
 - object storage lifecycle
 - 로그 유입량과 label cardinality
 
+## Tempo
+
+현재 Tempo도 학습용 로컬 volume에 trace를 저장하고 1시간 보존합니다. 운영
+환경에서는 object storage, trace 보존 기간, sampling 정책을 함께 설계합니다.
+
 ## 용량 관찰
 
 ```bash
@@ -33,5 +38,5 @@ docker system df
 docker volume ls
 docker compose exec prometheus df -h /prometheus
 docker compose exec loki df -h /loki
+docker compose exec tempo df -h /var/tempo
 ```
-

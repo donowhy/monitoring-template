@@ -6,6 +6,9 @@
 docker compose ps
 curl http://localhost:3100/ready
 curl http://localhost:9090/api/v1/query?query=up
+curl http://localhost:3200/ready
+curl http://localhost:13133
+curl http://localhost:9093/-/ready
 ./scripts/smoke-test.sh
 ```
 
@@ -14,6 +17,8 @@ Grafana에서 다음 항목도 확인합니다.
 - 대시보드 패널에 데이터가 표시되는지 확인
 - Prometheus `up{job="demo-app"}` 값이 `1`인지 확인
 - Loki `{service="demo-app"}` 로그가 최근 시각까지 들어오는지 확인
+- Tempo `{ resource.service.name = "demo-app" }` trace가 조회되는지 확인
+- Alertmanager UI에 의도한 firing alert만 존재하는지 확인
 
 ## 변경 후 재적용
 
@@ -67,6 +72,26 @@ docker compose ps
 
 포트가 `0.0.0.0:3000->3000/tcp`처럼 공개되었는지 확인합니다. 그 다음 Docker
 호스트 방화벽, 클라우드 보안 그룹, 라우팅을 확인합니다.
+
+### Trace가 보이지 않음
+
+```bash
+curl http://localhost:13133
+curl http://localhost:3200/ready
+docker compose logs --tail=100 demo-app otel-collector tempo
+```
+
+Spring Boot OTLP endpoint, Collector receiver, Collector exporter, Tempo
+readiness 순서로 확인합니다.
+
+### Alertmanager에 alert가 보이지 않음
+
+```bash
+curl http://localhost:9090/api/v1/rules
+curl http://localhost:9090/api/v1/alerts
+curl http://localhost:9093/api/v2/alerts
+docker compose logs --tail=100 prometheus alertmanager
+```
 
 ## 데이터 초기화
 

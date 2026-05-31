@@ -1,13 +1,16 @@
 # Monitoring Template
 
-Grafana, Alloy, Prometheus, Loki, Loki 인증 gateway와 Spring Boot 예제
-애플리케이션을 Docker Compose로 실행하는 로컬 모니터링 학습용 저장소입니다.
+Grafana, Alloy, Prometheus, Loki, Tempo, OpenTelemetry Collector,
+Alertmanager와 Spring Boot 예제 애플리케이션을 Docker Compose로 실행하는
+로컬 모니터링 학습용 저장소입니다.
 
 ## 구성
 
 ```text
 Spring Boot /actuator/prometheus --> Prometheus --> Grafana
 Spring Boot Docker logs          --> Alloy --> Loki gateway --> Loki
+Spring Boot OTLP traces          --> OTEL Collector --> Tempo --> Grafana
+Prometheus alert rules           --> Alertmanager
 Grafana                          --> Loki gateway --> Loki
 ```
 
@@ -36,6 +39,9 @@ docker compose ps
 | Prometheus | http://localhost:9090 | PromQL 실행과 target 확인 |
 | Loki | http://localhost:3100/ready | Loki readiness 확인 |
 | Alloy | http://localhost:12345 | Alloy 컴포넌트 상태 확인 |
+| Tempo | http://localhost:3200/ready | Tempo readiness와 trace API |
+| OTEL Collector | http://localhost:13133 | Collector health 확인 |
+| Alertmanager | http://localhost:9093 | firing alert와 silence 확인 |
 | Spring Boot | http://localhost:8080/api/hello | 테스트 로그와 메트릭 생성 |
 
 다른 PC에서 접근할 때는 `localhost` 대신 Docker 호스트의 IP 또는 DNS 이름을
@@ -64,6 +70,8 @@ LOKI_BASIC_AUTH_PASSWORD=replace-with-a-strong-password
 ALLOY_LOKI_URL=http://192.168.0.20:3100/loki/api/v1/push
 GRAFANA_LOKI_URL=http://192.168.0.20:3100
 GRAFANA_PROMETHEUS_URL=http://192.168.0.30:9090
+GRAFANA_TEMPO_URL=http://192.168.0.40:3200
+OTEL_TRACING_ENDPOINT=http://192.168.0.50:4318/v1/traces
 ```
 
 설정 변경 후 컨테이너를 다시 생성합니다.
@@ -92,6 +100,8 @@ docker compose up -d --force-recreate loki-gateway alloy grafana
 - [모니터링 스택 자체 모니터링](docs/14-monitoring-the-monitoring-stack.md)
 - [Label과 metric 규칙](docs/15-label-and-metric-conventions.md)
 - [장애 대응 Runbook](docs/16-runbook.md)
+- [OpenTelemetry와 Tempo](docs/17-opentelemetry-and-tempo.md)
+- [Alertmanager 운영](docs/18-alertmanager.md)
 
 ## 종료
 
