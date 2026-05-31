@@ -30,7 +30,9 @@ Docker stdout/stderr
 Loki 주소는 환경변수로 설정합니다.
 
 ```dotenv
-ALLOY_LOKI_URL=http://loki:3100/loki/api/v1/push
+ALLOY_LOKI_URL=http://loki-gateway:8080/loki/api/v1/push
+LOKI_BASIC_AUTH_USERNAME=replace-me
+LOKI_BASIC_AUTH_PASSWORD=replace-with-a-strong-password
 ```
 
 ## Docker socket 주의 사항
@@ -61,4 +63,3 @@ docker compose logs --tail=100 alloy
 1. `loki.source.docker`가 대상 컨테이너를 발견했는지 확인합니다.
 2. `loki.write`에 전송 오류가 있는지 확인합니다.
 3. `ALLOY_LOKI_URL`이 Alloy 컨테이너에서 접근 가능한 주소인지 확인합니다.
-

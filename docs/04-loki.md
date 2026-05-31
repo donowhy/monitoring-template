@@ -3,8 +3,8 @@
 ## 역할
 
 Loki는 로그 본문 전체를 인덱싱하는 대신 label을 중심으로 로그를 저장하고
-검색합니다. 현재 예제에서는 Alloy가 `demo-app` 컨테이너의 로그를 Loki로
-전송합니다.
+검색합니다. 현재 예제에서는 Alloy가 `demo-app` 컨테이너의 로그를 인증
+gateway를 통해 Loki로 전송합니다.
 
 기본 LogQL:
 
@@ -40,7 +40,7 @@ full_url
 
 이 예제는 단일 인스턴스 학습용 구성입니다.
 
-- `auth_enabled: false`
+- Loki 자체 `auth_enabled: false`, 외부 접근은 gateway basic auth 적용
 - 파일시스템 기반 chunk 저장
 - 단일 replica
 - Docker volume에 데이터 보관
@@ -52,10 +52,12 @@ full_url
 
 ```bash
 curl http://localhost:3100/ready
+curl -u "$LOKI_BASIC_AUTH_USERNAME:$LOKI_BASIC_AUTH_PASSWORD" \
+  http://localhost:3100/loki/api/v1/labels
 docker compose logs --tail=100 loki
+docker compose logs --tail=100 loki-gateway
 docker compose logs --tail=100 alloy
 ```
 
 readiness가 실패하면 Loki 자체 상태를 먼저 확인합니다. readiness는 정상인데
 로그가 없다면 Alloy의 discovery 대상, label, Loki push URL을 확인합니다.
-

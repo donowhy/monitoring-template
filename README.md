@@ -1,13 +1,14 @@
 # Monitoring Template
 
-Grafana, Alloy, Prometheus, Loki와 Spring Boot 예제 애플리케이션을 Docker
-Compose로 실행하는 로컬 모니터링 학습용 저장소입니다.
+Grafana, Alloy, Prometheus, Loki, Loki 인증 gateway와 Spring Boot 예제
+애플리케이션을 Docker Compose로 실행하는 로컬 모니터링 학습용 저장소입니다.
 
 ## 구성
 
 ```text
 Spring Boot /actuator/prometheus --> Prometheus --> Grafana
-Spring Boot Docker logs          --> Alloy --> Loki --> Grafana
+Spring Boot Docker logs          --> Alloy --> Loki gateway --> Loki
+Grafana                          --> Loki gateway --> Loki
 ```
 
 ## 빠른 시작
@@ -18,6 +19,8 @@ Spring Boot Docker logs          --> Alloy --> Loki --> Grafana
 - `curl`
 
 ```bash
+cp .env.example .env
+# .env의 계정과 비밀번호를 변경
 docker compose up --build -d
 docker compose ps
 ./scripts/smoke-test.sh
@@ -29,7 +32,7 @@ docker compose ps
 
 | 서비스 | 주소 | 용도 |
 | --- | --- | --- |
-| Grafana | http://localhost:3000 | 대시보드와 Explore, `admin` / `admin` |
+| Grafana | http://localhost:3000 | 대시보드와 Explore, `.env` 계정 사용 |
 | Prometheus | http://localhost:9090 | PromQL 실행과 target 확인 |
 | Loki | http://localhost:3100/ready | Loki readiness 확인 |
 | Alloy | http://localhost:12345 | Alloy 컴포넌트 상태 확인 |
@@ -46,13 +49,18 @@ http://localhost:3000/d/spring-boot-monitoring-demo/spring-boot-monitoring-demo
 
 ## 외부 서버 연결
 
-Loki 또는 Prometheus가 다른 서버에 있으면 환경변수로 주소를 변경합니다.
+`.env`는 Git에 포함되지 않습니다. Grafana와 Loki gateway의 계정 정보를
+설정하고, 외부 서버를 사용하면 URL도 변경합니다.
 
 ```bash
 cp .env.example .env
 ```
 
 ```dotenv
+GF_SECURITY_ADMIN_USER=replace-me
+GF_SECURITY_ADMIN_PASSWORD=replace-with-a-strong-password
+LOKI_BASIC_AUTH_USERNAME=replace-me
+LOKI_BASIC_AUTH_PASSWORD=replace-with-a-strong-password
 ALLOY_LOKI_URL=http://192.168.0.20:3100/loki/api/v1/push
 GRAFANA_LOKI_URL=http://192.168.0.20:3100
 GRAFANA_PROMETHEUS_URL=http://192.168.0.30:9090
@@ -61,7 +69,7 @@ GRAFANA_PROMETHEUS_URL=http://192.168.0.30:9090
 설정 변경 후 컨테이너를 다시 생성합니다.
 
 ```bash
-docker compose up -d --force-recreate alloy grafana
+docker compose up -d --force-recreate loki-gateway alloy grafana
 ```
 
 ## 문서
@@ -76,6 +84,14 @@ docker compose up -d --force-recreate alloy grafana
 - [Grafana 운영 기초](docs/06-grafana.md)
 - [Spring Boot 관측 설정](docs/07-spring-boot.md)
 - [운영 체크리스트와 장애 대응](docs/08-operations.md)
+- [보안과 인증](docs/09-security.md)
+- [보존 기간과 저장소](docs/10-retention-and-storage.md)
+- [알림 설계](docs/11-alerting.md)
+- [백업과 복구](docs/12-backup-and-restore.md)
+- [운영 배포 전환](docs/13-production-deployment.md)
+- [모니터링 스택 자체 모니터링](docs/14-monitoring-the-monitoring-stack.md)
+- [Label과 metric 규칙](docs/15-label-and-metric-conventions.md)
+- [장애 대응 Runbook](docs/16-runbook.md)
 
 ## 종료
 

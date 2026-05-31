@@ -24,7 +24,7 @@ Grafana 데이터소스 요청은 사용자 브라우저가 아니라 Grafana �
 
 ```text
 Grafana 컨테이너 -> http://prometheus:9090
-Grafana 컨테이너 -> http://loki:3100
+Grafana 컨테이너 -> http://loki-gateway:8080
 ```
 
 Grafana를 별도 서버로 이동하면 그 서버에서 접근 가능한 URL로 변경해야
@@ -49,11 +49,10 @@ Loki:
 
 ## 운영 보안
 
-현재 `admin` / `admin`은 학습용입니다. 운영에서는 반드시 변경합니다.
+관리자 계정은 `.env`로 주입합니다. 예제 값을 그대로 사용하지 마세요.
 
 - 관리자 비밀번호 변경
 - 익명 접근 비활성화
 - 필요한 경우 OAuth 또는 SSO 연동
 - HTTPS 적용
 - 대시보드와 데이터소스 provisioning 파일을 Git으로 관리
-

@@ -23,10 +23,11 @@ Compose 또는 환경변수 변경:
 docker compose up -d
 ```
 
-Grafana 또는 Alloy 환경변수를 변경한 경우 컨테이너를 다시 생성합니다.
+Grafana, Alloy 또는 Loki gateway 환경변수를 변경한 경우 컨테이너를 다시
+생성합니다.
 
 ```bash
-docker compose up -d --force-recreate alloy grafana
+docker compose up -d --force-recreate loki-gateway alloy grafana
 ```
 
 ## 장애 진단 순서
@@ -47,6 +48,10 @@ PromQL을 확인합니다.
 
 ```bash
 curl http://localhost:3100/ready
+set -a && . ./.env && set +a
+curl -u "$LOKI_BASIC_AUTH_USERNAME:$LOKI_BASIC_AUTH_PASSWORD" \
+  http://localhost:3100/loki/api/v1/labels
+docker compose logs --tail=100 loki-gateway
 docker compose logs --tail=100 alloy
 docker compose logs --tail=100 loki
 ```
@@ -76,10 +81,10 @@ docker compose up --build -d
 ## 운영 전 반드시 바꿀 항목
 
 - Grafana 기본 관리자 비밀번호
+- Loki gateway basic auth 계정과 비밀번호
 - Grafana, Prometheus, Loki 외부 노출 정책
 - TLS와 인증 방식
 - Prometheus와 Loki 보존 기간
 - Loki object storage와 백업 정책
 - 알림 규칙과 알림 수신 채널
 - 서비스별 label 정책과 cardinality 점검
-

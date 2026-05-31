@@ -12,8 +12,8 @@
                   |                           |
                   v                           v
           +---------------+           +---------------+
-          |  Prometheus   |           |     Loki      |
-          | metrics store |           |  logs store   |
+          |  Prometheus   |           | Loki gateway  |
+          | metrics store |           | basic auth    |
           +-------+-------+           +-------+-------+
                   ^                           ^
                   | scrape                    | push
@@ -25,6 +25,8 @@
                                               ^
                                               |
                                       Spring Boot stdout
+
+Loki gateway --> Loki logs store
 ```
 
 ## 컴포넌트 책임
@@ -35,6 +37,7 @@
 | Prometheus | 주기적으로 endpoint를 scrape하고 시계열 저장 | `prometheus/prometheus.yml` |
 | Alloy | Docker 로그를 발견하고 Loki로 전달 | `alloy/config.alloy` |
 | Loki | label 기반으로 로그 저장 및 조회 | `loki/loki-config.yml` |
+| Loki gateway | 외부 Loki API에 basic auth 적용 | `loki-gateway/` |
 | Grafana | Prometheus와 Loki 데이터를 시각화 | `grafana/` |
 
 ## 운영에서 중요한 구분
@@ -45,7 +48,7 @@
 - 로그는 개별 요청이나 오류의 상세 원인 분석에 적합합니다.
 - Grafana는 데이터를 직접 보관하지 않습니다. 데이터소스에 질의합니다.
 - Alloy는 로그 저장소가 아닙니다. 수집과 전달을 담당합니다.
+- Loki 원본 포트는 외부에 공개하지 않습니다. gateway를 통해 접근합니다.
 
 장애 분석은 일반적으로 Grafana 메트릭으로 이상 시점을 찾고, 같은 시간대의
 Loki 로그를 조회하는 순서로 진행합니다.
-

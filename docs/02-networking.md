@@ -7,9 +7,9 @@
 | 호출 주체 | 목적지 | 기본 주소 |
 | --- | --- | --- |
 | 사용자 브라우저 | Grafana | `http://Docker호스트IP:3000` |
-| Grafana 컨테이너 | Loki 컨테이너 | `http://loki:3100` |
+| Grafana 컨테이너 | Loki gateway | `http://loki-gateway:8080` |
 | Grafana 컨테이너 | Prometheus 컨테이너 | `http://prometheus:9090` |
-| Alloy 컨테이너 | Loki 컨테이너 | `http://loki:3100/loki/api/v1/push` |
+| Alloy 컨테이너 | Loki gateway | `http://loki-gateway:8080/loki/api/v1/push` |
 | Prometheus 컨테이너 | Spring Boot 컨테이너 | `http://demo-app:8080/actuator/prometheus` |
 
 Docker Compose 내부에서는 IP 대신 서비스 이름을 DNS 이름으로 사용합니다.
@@ -25,6 +25,9 @@ Docker Compose 내부에서는 IP 대신 서비스 이름을 DNS 이름으로 �
 
 따라서 Grafana 데이터소스에 `http://localhost:3100`을 넣으면, Grafana와
 Loki가 같은 컨테이너가 아닌 이상 실패합니다.
+
+외부에 공개되는 `3100` 포트는 Loki 원본이 아니라 인증 gateway입니다. Loki
+원본 `3100` 포트는 Docker 네트워크 내부에서만 접근할 수 있습니다.
 
 ## 외부 Loki와 Prometheus
 
@@ -46,7 +49,6 @@ Grafana가 별도 서버에 있다면 데이터소스 URL은 사용자 PC가 아
 ## 운영 환경 체크리스트
 
 - 필요한 포트만 방화벽에서 허용합니다.
-- 공용 네트워크에 Grafana, Prometheus, Loki를 인증 없이 노출하지 않습니다.
+- 공용 네트워크에 Grafana, Prometheus, Loki gateway를 TLS 없이 노출하지 않습니다.
 - 가능하면 DNS 이름과 TLS를 사용합니다.
 - Docker Compose 예제의 `0.0.0.0` 포트 공개는 학습용입니다.
-
