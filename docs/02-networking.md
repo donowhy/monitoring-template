@@ -1,0 +1,52 @@
+# 네트워크와 외부 IP 구성
+
+## 세 종류의 주소
+
+주소를 설정할 때는 호출 주체를 먼저 확인해야 합니다.
+
+| 호출 주체 | 목적지 | 기본 주소 |
+| --- | --- | --- |
+| 사용자 브라우저 | Grafana | `http://Docker호스트IP:3000` |
+| Grafana 컨테이너 | Loki 컨테이너 | `http://loki:3100` |
+| Grafana 컨테이너 | Prometheus 컨테이너 | `http://prometheus:9090` |
+| Alloy 컨테이너 | Loki 컨테이너 | `http://loki:3100/loki/api/v1/push` |
+| Prometheus 컨테이너 | Spring Boot 컨테이너 | `http://demo-app:8080/actuator/prometheus` |
+
+Docker Compose 내부에서는 IP 대신 서비스 이름을 DNS 이름으로 사용합니다.
+컨테이너 IP가 재기동마다 바뀌어도 설정 변경이 필요 없습니다.
+
+## `localhost`를 주의해야 하는 이유
+
+`localhost`는 항상 현재 요청을 실행하는 프로세스 자신을 의미합니다.
+
+- 브라우저에서 `localhost:3000`: 브라우저를 실행한 PC의 포트
+- Grafana 컨테이너에서 `localhost:3100`: Grafana 컨테이너 자신의 포트
+- Alloy 컨테이너에서 `localhost:3100`: Alloy 컨테이너 자신의 포트
+
+따라서 Grafana 데이터소스에 `http://localhost:3100`을 넣으면, Grafana와
+Loki가 같은 컨테이너가 아닌 이상 실패합니다.
+
+## 외부 Loki와 Prometheus
+
+`.env.example`을 복사하여 실제 서버 주소를 지정합니다.
+
+```bash
+cp .env.example .env
+```
+
+```dotenv
+ALLOY_LOKI_URL=http://192.168.0.20:3100/loki/api/v1/push
+GRAFANA_LOKI_URL=http://192.168.0.20:3100
+GRAFANA_PROMETHEUS_URL=http://192.168.0.30:9090
+```
+
+Grafana가 별도 서버에 있다면 데이터소스 URL은 사용자 PC가 아니라 Grafana
+서버에서 접근 가능한 주소여야 합니다.
+
+## 운영 환경 체크리스트
+
+- 필요한 포트만 방화벽에서 허용합니다.
+- 공용 네트워크에 Grafana, Prometheus, Loki를 인증 없이 노출하지 않습니다.
+- 가능하면 DNS 이름과 TLS를 사용합니다.
+- Docker Compose 예제의 `0.0.0.0` 포트 공개는 학습용입니다.
+

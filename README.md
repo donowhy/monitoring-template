@@ -1,127 +1,91 @@
-# Grafana, Alloy, Prometheus, Loki monitoring demo
+# Monitoring Template
 
-This repository is a local monitoring playground. It runs a Spring Boot test
-service and provisions a Grafana dashboard automatically.
+Grafana, Alloy, Prometheus, Loki와 Spring Boot 예제 애플리케이션을 Docker
+Compose로 실행하는 로컬 모니터링 학습용 저장소입니다.
 
-## Data flow
+## 구성
 
 ```text
 Spring Boot /actuator/prometheus --> Prometheus --> Grafana
-Spring Boot Docker logs --> Alloy --> Loki --> Grafana
+Spring Boot Docker logs          --> Alloy --> Loki --> Grafana
 ```
 
-## Start the stack
+## 빠른 시작
 
-Prerequisites: Docker with the Compose plugin and `curl`.
+사전 요구 사항:
+
+- Docker와 Docker Compose 플러그인
+- `curl`
 
 ```bash
 docker compose up --build -d
 docker compose ps
+./scripts/smoke-test.sh
 ```
 
-The first build downloads the Gradle builder image and Java dependencies, so it
-can take a few minutes.
+첫 빌드는 이미지와 Java 의존성을 다운로드하므로 시간이 걸릴 수 있습니다.
 
-## Open the UIs
+## 접속 주소
 
-| Service | URL | Notes |
+| 서비스 | 주소 | 용도 |
 | --- | --- | --- |
-| Grafana | http://localhost:3000 | Login with `admin` / `admin` |
-| Prometheus | http://localhost:9090 | Query metrics and inspect targets |
-| Loki | http://localhost:3100/ready | Readiness endpoint |
-| Alloy | http://localhost:12345 | Alloy component status |
-| Spring Boot | http://localhost:8080/api/hello | Generates a metric and log |
+| Grafana | http://localhost:3000 | 대시보드와 Explore, `admin` / `admin` |
+| Prometheus | http://localhost:9090 | PromQL 실행과 target 확인 |
+| Loki | http://localhost:3100/ready | Loki readiness 확인 |
+| Alloy | http://localhost:12345 | Alloy 컴포넌트 상태 확인 |
+| Spring Boot | http://localhost:8080/api/hello | 테스트 로그와 메트릭 생성 |
 
-`localhost` means the machine running Docker. From another computer, replace it
-with the Docker host IP or DNS name, for example `http://192.168.0.10:3000`.
-Compose publishes the ports on `0.0.0.0`, so they are reachable through any
-Docker host network interface when the firewall allows the port.
+다른 PC에서 접근할 때는 `localhost` 대신 Docker 호스트의 IP 또는 DNS 이름을
+사용합니다. 예: `http://192.168.0.10:3000`
 
-In Grafana, open **Dashboards** and select **Monitoring Demo / Spring Boot
-Monitoring Demo**. The provisioned dashboard displays HTTP request rate, JVM
-memory, and `demo-app` logs. Grafana Explore also has provisioned `Prometheus`
-and `Loki` data sources.
-
-Direct dashboard URL:
+Grafana 대시보드:
 
 ```text
 http://localhost:3000/d/spring-boot-monitoring-demo/spring-boot-monitoring-demo
 ```
 
-To test queries manually in **Grafana > Explore**, select the matching data
-source and run:
+## 외부 서버 연결
 
-```text
-Prometheus: demo_hello_requests_total
-Loki:       {service="demo-app"}
+Loki 또는 Prometheus가 다른 서버에 있으면 환경변수로 주소를 변경합니다.
+
+```bash
+cp .env.example .env
 ```
-
-## Network addresses
-
-The default Compose stack runs every service on one Docker network. Containers
-do not use `localhost` to call each other:
-
-```text
-Grafana    --> http://prometheus:9090
-Grafana    --> http://loki:3100
-Alloy      --> http://loki:3100/loki/api/v1/push
-Prometheus --> http://demo-app:8080/actuator/prometheus
-```
-
-Docker resolves these service names internally. The containers can have
-different IP addresses without configuration changes.
-
-For a Loki server on another machine, create `.env` from `.env.example` and
-replace both Loki URLs:
 
 ```dotenv
 ALLOY_LOKI_URL=http://192.168.0.20:3100/loki/api/v1/push
 GRAFANA_LOKI_URL=http://192.168.0.20:3100
-```
-
-For a Prometheus server on another machine, set:
-
-```dotenv
 GRAFANA_PROMETHEUS_URL=http://192.168.0.30:9090
 ```
 
-If Grafana itself runs on another machine, add the Prometheus and Loki data
-sources in that Grafana using URLs reachable from the Grafana server. Browser
-reachability is not enough: Grafana performs the data source requests from its
-own server.
-
-## Generate and verify test results
+설정 변경 후 컨테이너를 다시 생성합니다.
 
 ```bash
-chmod +x scripts/smoke-test.sh
-./scripts/smoke-test.sh
+docker compose up -d --force-recreate alloy grafana
 ```
 
-The script generates ten successful requests and one intentional HTTP 500
-response. It then prints:
+## 문서
 
-- Prometheus target status for `up{job="demo-app"}`
-- the custom `demo_hello_requests_total` metric
-- recently collected Loki log entries from `{service="demo-app"}`
+운영 전에 [문서 인덱스](docs/README.md)를 확인하세요.
 
-Useful manual checks:
+- [아키텍처와 데이터 흐름](docs/01-architecture.md)
+- [네트워크와 외부 IP 구성](docs/02-networking.md)
+- [Prometheus 운영 기초](docs/03-prometheus.md)
+- [Loki 운영 기초](docs/04-loki.md)
+- [Alloy 운영 기초](docs/05-alloy.md)
+- [Grafana 운영 기초](docs/06-grafana.md)
+- [Spring Boot 관측 설정](docs/07-spring-boot.md)
+- [운영 체크리스트와 장애 대응](docs/08-operations.md)
 
-```bash
-curl http://localhost:8080/actuator/prometheus
-curl http://localhost:9090/api/v1/targets
-curl http://localhost:3100/ready
-docker compose logs --tail=50 alloy
-```
+## 종료
 
-## Stop or reset
-
-Stop containers while keeping monitoring data:
+데이터를 유지하면서 종료:
 
 ```bash
 docker compose down
 ```
 
-Delete containers and all locally collected monitoring data:
+볼륨을 포함해 모든 로컬 데이터를 삭제:
 
 ```bash
 docker compose down -v
